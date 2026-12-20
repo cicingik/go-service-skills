@@ -1,0 +1,17 @@
+{
+  "name": "go-service-skills",
+  "version": "0.1.0",
+  "description": "Skills for Go services on the fx, echo, gorm and ozzo-validation house stack. Layering and fx wiring rules with a code skeleton, a design pass to run before coding, and API spec docs written from code or planned before it.",
+  "author": {
+    "name": "Dany"
+  },
+  "keywords": [
+    "go",
+    "fx",
+    "echo",
+    "gorm",
+    "ozzo-validation",
+    "architecture",
+    "api-spec"
+  ]
+}

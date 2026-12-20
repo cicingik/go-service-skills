@@ -1,0 +1,15 @@
+{
+  "name": "go-service-skills",
+  "description": "Internal Claude Code skills for Go services on the fx, echo, gorm and ozzo-validation house stack.",
+  "owner": {
+    "name": "Dany"
+  },
+  "plugins": [
+    {
+      "name": "go-service-skills",
+      "source": "./",
+      "description": "Skills for Go services on the fx, echo, gorm and ozzo-validation house stack. Layering and fx wiring rules with a code skeleton, a design pass to run before coding, and API spec docs written from code or planned before it.",
+      "version": "0.1.0"
+    }
+  ]
+}
