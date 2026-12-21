@@ -12,7 +12,7 @@ hold no repo-specific names. Each one tells Claude to read `go.mod` and
 |---|---|
 | `/go-service-skills:repo-architecture` | Says which layer and file new code belongs in, how to wire it into fx, how errors flow from repository to HTTP status, and the build, vet, test and lint checklist after every change. Includes a four-layer code skeleton in `references/code-skeleton.md`. |
 | `/go-service-skills:design-thinking` | A ten-step design pass to run before you code an endpoint, service method or consumer handler: shapes, call graph, error classes, dependencies, boundary validation, resource scope and testability. |
-| `/go-service-skills:api-doc-reverse-engineering` | Writes a spec under `docs/api/specs/` from existing code, or plans one before the code exists, including a `## Layer` call-graph section. Ships the spec template in `references/TEMPLATE.md` and copies it into a repo that has none. |
+| `/go-service-skills:api-doc-reverse-engineering` | Writes a spec under `docs/api/specs/` from existing code, or plans one before the code exists, including a `## Layer` call-graph section and an optional sourced `## Decisions` section. Ships the spec template in `references/TEMPLATE.md`, and `scripts/specdrift.go`, which reports routes, Layer methods and index rows that no longer match the code. |
 
 Claude also loads a skill on its own when a request matches the skill's
 description, for example "add an endpoint for X" or "document this
@@ -71,4 +71,5 @@ skills/
   api-doc-reverse-engineering/
     SKILL.md
     references/TEMPLATE.md
+    scripts/specdrift.go
 ```
