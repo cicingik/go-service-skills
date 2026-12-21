@@ -74,6 +74,14 @@ conventions this template assumes.
 
 <Repeat the "### `<METHOD> <path>`" block for every endpoint in this controller.>
 
+## Decisions
+
+<Optional. One entry per rule whose reason a reader cannot get from the code.
+Write an entry only with a source. If there is none, delete this section.
+Never infer a reason from the code.>
+
+- **<Rule>.** <Why it exists.> Source: <PR, ticket, commit, design discussion, or person who confirmed it>.
+
 ## Layer
 
 <One call-graph tree per endpoint, top-down from the controller handler

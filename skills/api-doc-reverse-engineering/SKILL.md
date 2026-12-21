@@ -1,6 +1,6 @@
 ---
 name: api-doc-reverse-engineering
-description: Write or update an API spec document under docs/api/specs/ for a Go echo service, in a fixed template shape that ends with a Layer call-graph section. Covers reverse-engineering a spec from existing code (a controller, one endpoint, or everything a commit introduced), splitting one endpoint's doc out of a controller's doc or merging it back, adding or updating a doc's Layer section, and planning a new feature's spec in the same shape before any code exists. Use when asked to document, write a spec for, or reverse an endpoint, controller or commit into docs, or to plan or design a new feature or endpoint before coding it, even when the request never says API spec, for example "make a doc for this endpoint", "reverse this commit into docs", "merge that endpoint's doc back into its controller doc" or "make a plan for the X feature".
+description: Write or update an API spec document under docs/api/specs/ for a Go echo service, in a fixed template shape that ends with a Layer call-graph section. Covers reverse-engineering a spec from existing code (a controller, one endpoint, or everything a commit introduced), splitting one endpoint's doc out of a controller's doc or merging it back, adding or updating a doc's Layer section, and planning a new feature's spec in the same shape before any code exists. Also covers checking whether existing specs still match the code, with a bundled drift-check script. Use when asked to document, write a spec for, or reverse an endpoint, controller or commit into docs, or to plan or design a new feature or endpoint before coding it, even when the request never says API spec, for example "make a doc for this endpoint", "reverse this commit into docs", "merge that endpoint's doc back into its controller doc" or "make a plan for the X feature".
 ---
 
 # API spec docs from code, or before code
@@ -44,7 +44,8 @@ spec does not explain them again.
 
 ## 3. The `## Layer` section
 
-It comes after the endpoint blocks and before "Open questions". Write one
+It comes after the endpoint blocks and the optional "Decisions" section, and
+before "Open questions". Write one
 call-graph tree per endpoint, top-down from the controller handler, which is
 the direction a reader traces a request. Use indented `→` arrows in a
 ` ```text ` fenced block, so no renderer applies another language's
@@ -129,6 +130,54 @@ while reading: an inconsistency between sibling endpoints, a TODO or FIXME, a
 hardcoded value, a missing error mapping, a dead branch. If nothing stood
 out, delete the section. Never invent a caveat to fill it.
 
+## 6. Decisions, only with a source
+
+The code shows what a rule does. It cannot show why the rule exists, and that
+reason is what a reader or an agent most often lacks. The optional
+`## Decisions` section records it. Each entry names the rule, the reason and
+the source: a PR, a ticket, a commit message, a design discussion, or a person
+who confirmed it.
+
+Write an entry only when you have that source. Never infer a reason from the
+code, because a plausible invented reason is worse than none. If you have no
+sourced reasons, delete the section. When a rule looks deliberate but its
+reason is unknown, ask the user, or put it in "Open questions" instead.
+
+## 7. Check for drift
+
+After you write or update a spec, and before you commit, run the drift check
+from the service repo's root:
+
+```sh
+go run <this skill's directory>/scripts/specdrift.go
+```
+
+It needs only a Go toolchain. It parses each function that takes an
+`*echo.Echo`, follows `Group` prefixes, and compares the registered routes,
+the `## Layer` symbols and the README index with the specs. It exits nonzero
+when it finds any of these:
+
+| Finding | Meaning |
+|---|---|
+| `undocumented-route` | A registered route has no spec block. |
+| `orphan-spec-block` | A spec block names a route the code no longer registers. |
+| `missing-layer-method` | A `## Layer` tree names a `pkg.Type.Method` the repo does not declare. |
+| `missing-readme-row` | A spec file has no row in the README index. |
+| `stale-readme-row` | A README row names a spec file that does not exist. |
+
+Fix each finding by reading the code, the same way as rule 1: document the
+route, delete the dead block, or correct the tree. Never edit a spec only to
+silence a finding.
+
+The check reads paths in endpoint headings as relative to the base path unless
+they already start with it, and it treats `:id` and `{id}` as the same
+parameter. It skips the orphan and Layer checks for a plan, which it
+recognizes by a `>` banner containing the word "plan" before the first `##`
+heading. A symbol in a package outside the repo, such as a `pkg.darkroom.id`
+client, is listed as unchecked, not as a finding. A warning, such as a route
+path that is not a string literal or a function that takes an `*echo.Group`,
+marks routes the check could not see. Check those by hand.
+
 ## Planning a feature before any code exists
 
 A plan uses the same file, template shape and location. It is the same
@@ -146,6 +195,11 @@ document, written earlier.
 - Put an undecided business rule in "Open questions / drift noticed". A
   plan's open question asks which option to build. It does not report drift
   found in code.
+- Record each business rule settled in the design discussion under
+  "Decisions", with the discussion as its source. A plan is where the reason
+  is freshest, and the code will never show it.
+- The drift check skips a plan's orphan and Layer checks until the banner is
+  removed, but it still reports a plan missing from the README index.
 - Once the feature is built, reconcile this same file against the code, in
   place. Remove the banner and don't start a second file. From then on it is
   an ordinary spec, and the rest of this skill applies to it.
